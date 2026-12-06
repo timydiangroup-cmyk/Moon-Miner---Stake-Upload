@@ -1,0 +1,248 @@
+{
+  "main": {
+    "id": "98e07214cb790b5b",
+    "type": "split",
+    "children": [
+      {
+        "id": "3c9e3e7334b152ec",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "5c4e4178cefb12f0",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Welcome.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Welcome"
+            }
+          }
+        ]
+      },
+      {
+        "id": "3db5a66fca1e1f5c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "b0b9c9ce5f13b3bc",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "425d7af7e1554daa",
+    "type": "split",
+    "children": [
+      {
+        "id": "12c715a10d92e8d9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "692ab6dd23947f0f",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "9a4e9624ab829f4f",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "931f3ef3634282ed",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "f65995ecf6a6a103",
+    "type": "split",
+    "children": [
+      {
+        "id": "3f57341fafd8ba15",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "fc5d298134411c5a",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Welcome.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "09d4874c99a05e9a",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Welcome.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "ad958241d41bc8b6",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "3e0e31849626d98b",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "ba3f3cb4e987e5d9",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Welcome.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "5c4e4178cefb12f0",
+  "lastOpenFiles": [
+    "Attachments/sym-l4.png",
+    "Attachments/sym-l3.png",
+    "Attachments/sym-s.png",
+    "Attachments/sym-w.png",
+    "Attachments/sym-l5.png",
+    "Attachments/sym-l2.png",
+    "Attachments/sym-l1.png",
+    "Attachments/sym-k.png",
+    "Attachments/sym-h5.png",
+    "Attachments/sym-h4.png",
+    "Attachments/sym-h3.png",
+    "Attachments",
+    "File Map.md",
+    "Known Issues and Next Steps.md",
+    "Bugs and Fixes.md",
+    "Development History.md",
+    "Stake Engine.md",
+    "Build and Upload.md",
+    "Art Pipeline.md",
+    "Lifted Games Intro.md",
+    "Animations.md",
+    "Front End.md",
+    "Math and RTP.md",
+    "Symbols.md",
+    "Rules and Features.md",
+    "Game Overview.md",
+    "Game Files/Stake Upload/front/assets_26a5af74/snd/sfx_youwon_panel.mp3",
+    "Game Files/Stake Upload/front/assets_26a5af74/snd/sfx_winlevel_small.mp3",
+    "Game Files/Stake Upload/front/assets_26a5af74/snd/sfx_winlevel_end.mp3",
+    "Game Files/Stake Upload/front/assets_26a5af74/snd/sfx_wild_walk.mp3",
+    "Game Files/Stake Upload/front/assets_26a5af74/snd/sfx_upgrade.mp3",
+    "Game Files/Stake Upload/front/assets_26a5af74/snd/sfx_superfreespin.mp3",
+    "Game Files/Stake Upload/front/assets_26a5af74/snd/sfx_thunder.mp3",
+    "Game Files/Stake Upload/front/assets_26a5af74/snd/sfx_shield.mp3",
+    "Game Files/Stake Upload/front/assets_26a5af74/snd/sfx_scatter_win_v2.mp3",
+    "Moon Miner.md",
+    "Game Files/Stake Upload/README.md",
+    "Welcome.md"
+  ]
+}

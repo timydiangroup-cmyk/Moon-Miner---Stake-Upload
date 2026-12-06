@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Moon Miner</title>
+<style>
+:root{--ink:#22221f;--paper:#e8e3d6;--gold:#c9a64a;--gold2:#a8743a;--cyan:#9aa7ad;--panel:rgba(34,34,36,.86);--tile:rgba(40,40,44,.72);--line:#48484c;--muted:#bdb7aa;--good:#8a9a6a;
+ --cell:min(calc((100vw - 24px) / 12.4), calc((100vh - 112px) / 7.7));color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#lamp{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+body.bonus #lamp{display:none}
+#lamp i{position:absolute;left:0;top:0;border-radius:50%;translate:-50% -50%;will-change:opacity}
+#lamp .glow{width:var(--lg);height:var(--lg);background:radial-gradient(circle,rgba(222,186,120,.42) 0,rgba(200,150,90,.18) 38%,transparent 70%);opacity:1}
+#lamp .dark{width:calc(var(--lg) * 2.4);height:calc(var(--lg) * 2.4);background:radial-gradient(circle,rgba(12,10,8,.5) 0,rgba(12,10,8,.3) 45%,transparent 72%);opacity:0}
+@media (prefers-reduced-motion:reduce){#lamp{display:none}}
+@keyframes neon{0%,100%{opacity:.45}45%{opacity:.85}52%{opacity:.6}58%{opacity:.9}}
+#shine{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#shine .tw{position:absolute;width:calc(10px * var(--s));aspect-ratio:1;background:#d9d3c4;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);opacity:0;animation:tw 3s ease-in-out infinite;will-change:transform,opacity}
+#shine .tw.c2{background:#b8bdb8}body.bonus #shine .tw{background:#cdb98a}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:.35;transform:scale(1) rotate(45deg)}}
+#shine .dust{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:rgba(210,204,190,.35);animation:dust 14s linear infinite;will-change:transform}
+@keyframes dust{from{transform:translate(0,0)}50%{transform:translate(18px,-55vh)}to{transform:translate(-10px,-110vh)}}
+#shine .sweep{position:absolute;top:-20%;bottom:-20%;left:0;width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.04) 50%,transparent);transform:translateX(-150%) skewX(-12deg);animation:sweep 8s ease-in-out infinite;will-change:transform}
+@keyframes sweep{0%,70%{transform:translateX(-150%) skewX(-12deg)}100%{transform:translateX(600%) skewX(-12deg)}}
+.sym i.b{position:absolute;inset:0;display:block;transform-origin:50% 90%}
+.sym img{visibility:hidden}
+.sym .sp{position:absolute;left:-15%;top:-15%;width:130%;height:130%;overflow:hidden}
+.sym .sp u{position:absolute;left:0;top:0;width:3600%;height:100%;background:0 0/100% 100% no-repeat}
+.sym.win .sp{filter:brightness(1.12)}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.035,.97) translateY(1.5%)}}
+.sym .gl{position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.85) 50%,transparent 62%) 160% 0/250% 100% no-repeat;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;mix-blend-mode:screen;pointer-events:none}
+.strip{position:absolute;top:0;width:calc(100% / 7);display:flex;flex-direction:column;will-change:transform;z-index:2}
+.strip img{width:100%;aspect-ratio:1;object-fit:contain;display:block;filter:drop-shadow(0 4px 2px rgba(0,0,0,.45))}
+.strip img.bl{filter:blur(1.8px) brightness(1.12);transform:scaleY(1.12)}
+.strip.hot{box-shadow:inset 0 0 0 3px #c9a64a}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0820;color:var(--paper);font:700 15px/1.25 "Lilita One","Trebuchet MS",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#bg{position:fixed;inset:0;background:#0d0820 center/cover no-repeat;transition:opacity .6s}
+#bg2{position:fixed;inset:0;background:#0d0820 center/cover no-repeat;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+body.bonus #bg2{opacity:1;visibility:visible;transition:opacity .8s,visibility 0s}
+body.bonus #bg{visibility:hidden;transition:visibility 0s .8s}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(max(8px,env(safe-area-inset-top)) + var(--cell) * 1.05) max(10px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#logo{position:absolute;left:50%;top:calc(var(--cell) * -1.62);transform:translateX(-50%);height:calc(var(--cell) * 1.85);z-index:4;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+#stageRow{position:relative;display:flex;align-items:flex-end;justify-content:center}
+#frame{position:relative;border-style:solid;border-width:calc(var(--cell) * .5) calc(var(--cell) * .4) calc(var(--cell) * .38);border-image:url(assets/frame_base.webp) 177 116 115 116 stretch;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+body.bonus #frame{border-width:calc(var(--cell) * .46) calc(var(--cell) * .42) calc(var(--cell) * .42);border-image:url(assets/frame_bonus.webp) 181 133 160 141 stretch}
+.outline{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.outline path{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.outline .base{stroke:var(--oc);stroke-width:7}.outline .run{stroke:#e8e3d6;stroke-width:3;stroke-dasharray:.6 2.4;animation:run .9s linear infinite}
+@keyframes run{to{stroke-dashoffset:-3}}
+.wplq{position:absolute;z-index:9;pointer-events:none;display:flex;align-items:center;gap:.2em;padding:.12em .5em .12em .2em;border-radius:999px;white-space:nowrap;font-size:calc(var(--cell) * .36);color:#fff;-webkit-text-stroke:4px #1a0f2c;paint-order:stroke fill;background:#3f4a5c;border:3px solid #22221f;box-shadow:0 0 0 2px var(--oc) inset,0 6px 0 rgba(0,0,0,.35)}
+.wplq img{width:1.3em;height:1.3em;object-fit:contain}.wplq.vein{background:#7c4a34;font-size:calc(var(--cell) * .44)}
+.tok{position:absolute;z-index:10;pointer-events:none;font-size:calc(var(--cell) * .34);color:#c9a64a;-webkit-text-stroke:4px #1a0f2c;paint-order:stroke fill;white-space:nowrap}
+.shard{position:absolute;width:calc(var(--cell) / 2);height:calc(var(--cell) / 2);z-index:5;pointer-events:none;background-size:200% 200%;background-repeat:no-repeat}
+.auger{position:absolute;top:0;z-index:7;pointer-events:none;width:calc(100% / 7);aspect-ratio:288/1800;background:url(assets/auger_spin.webp) 0 0/2400% 100% no-repeat;animation:auger .45s steps(23,jump-none) infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.bore{position:absolute;top:0;z-index:3;pointer-events:none;width:calc(100% / 7 * .86);margin-left:calc(100% / 7 * .07);height:0;border-radius:0 0 40% 40%/0 0 calc(var(--cell) * .3) calc(var(--cell) * .3);background:linear-gradient(90deg,#2a1838 0%,#120818 18%,#07030c 50%,#120818 82%,#2a1838 100%);box-shadow:inset 0 0 0 3px #4a3460,inset 6px 0 10px rgba(0,0,0,.6),inset -6px 0 10px rgba(0,0,0,.6),0 0 0 2px rgba(20,8,30,.7)}
+.bore::after{content:'';position:absolute;left:10%;right:10%;bottom:-8%;height:calc(var(--cell) * .5);border-radius:50%;background:radial-gradient(ellipse,rgba(163,95,54,.7),transparent 65%)}
+.boremult{position:absolute;z-index:9;pointer-events:none;font-size:calc(var(--cell) * .62);color:#d0b25c;-webkit-text-stroke:6px #26262a;paint-order:stroke fill;text-shadow:0 5px 0 #26262a;white-space:nowrap}
+.wcrack{position:absolute;width:var(--cell);height:var(--cell);z-index:6;pointer-events:none;overflow:visible}
+.wcrack path{fill:none;stroke:#26262a;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.wpiece{position:absolute;width:var(--cell);height:var(--cell);z-index:6;pointer-events:none;background:center/contain no-repeat}
+.wcore{position:absolute;width:var(--cell);height:var(--cell);z-index:5;pointer-events:none}
+#fx{position:absolute;left:0;top:0;width:calc(var(--cell) * 7);height:calc(var(--cell) * 6);pointer-events:none;z-index:8}
+#board{position:relative;width:calc(var(--cell) * 7);height:calc(var(--cell) * 6);background:rgba(30,30,32,.74);overflow:hidden;cursor:pointer;contain:layout paint}
+body.bonus #board{background:rgba(28,30,32,.72)}
+.tile{position:absolute;width:var(--cell);height:var(--cell)}
+.tile i{position:absolute;inset:2px;background:center/100% 100% no-repeat}
+.crater{position:absolute;width:var(--cell);height:var(--cell);pointer-events:none}
+.crater .ring{position:absolute;inset:6%;z-index:1;border-radius:22%;background:radial-gradient(circle at 50% 55%,rgba(8,3,20,.85) 0 30%,rgba(60,40,100,.55) 48%,rgba(150,120,200,.25) 60%,transparent 70%);opacity:0;transition:opacity .2s}
+.crater.on .ring{opacity:1}
+.crater b{position:absolute;top:2%;right:2%;z-index:5;font-size:calc(var(--cell) * .3);padding:0 .25em;border-radius:.5em;background:rgba(26,15,44,.75);color:var(--gold);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;opacity:0}
+.crater.mult b{opacity:1}
+.crater.mult .ring{background:radial-gradient(circle at 50% 55%,rgba(163,95,54,.85) 0 26%,rgba(124,74,52,.5) 46%,transparent 66%)}
+.sym{position:absolute;width:var(--cell);height:var(--cell);will-change:transform;z-index:2}
+.sym img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 2px rgba(0,0,0,.45))}
+.sym.win img{filter:brightness(1.12)}
+canvas.ch{position:absolute;bottom:calc(var(--cell) * -.55);pointer-events:none;height:calc(var(--cell) * 7);aspect-ratio:1;z-index:3}
+#cap{left:calc(100% - var(--cell) * 2.4)}
+#roller{position:absolute;width:calc(var(--cell) * 1.3);height:calc(var(--cell) * 1.3);pointer-events:none;opacity:0}
+.p{position:absolute;pointer-events:none;opacity:0;z-index:5}
+.puff{width:calc(var(--cell) * .28);aspect-ratio:1;border-radius:50%;background:#9a978f;border:2px solid var(--ink)}
+.spark{width:calc(var(--cell) * .3);aspect-ratio:1;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.gem{width:calc(var(--cell) * .5);aspect-ratio:1;object-fit:contain}
+.float{position:absolute;font-size:calc(var(--cell) * .42);color:#e3ddcf;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;pointer-events:none;z-index:6;white-space:nowrap}
+#status{position:absolute;bottom:calc(var(--cell) * -.62);left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:10px;align-items:center;background:var(--panel);border:3px solid var(--ink);border-radius:999px;padding:6px 16px;font-size:16px;white-space:nowrap}
+#status b{color:var(--gold)}
+#hud{--b:clamp(32px,3.3vw,46px);position:fixed;left:0;right:0;bottom:0;z-index:10;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;gap:clamp(6px,1.2vw,18px);background:linear-gradient(transparent,rgba(8,4,20,.92) 30%)}
+.lbl{font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.val{font-size:clamp(14px,1.4vw,19px);font-variant-numeric:tabular-nums}
+.grp{display:flex;align-items:center;gap:clamp(4px,.8vw,10px);min-width:0;flex:none}
+.grp.r{justify-content:flex-end}
+.box{display:flex;flex-direction:column;min-width:0}
+button{font:inherit;color:var(--ink);background:var(--gold);border:3px solid var(--ink);border-radius:14px;padding:8px 12px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+button.ic{width:var(--b);height:var(--b);padding:0;border:0;border-radius:50%;background:center/contain no-repeat;box-shadow:none;color:transparent;font-size:0}
+button.ic.on{filter:drop-shadow(0 0 6px var(--cyan)) brightness(1.15)}
+#info{background-image:url(assets/ui_btn_info.webp)}#sound{background-image:url(assets/ui_btn_sound.webp)}#betDown{background-image:url(assets/ui_btn_minus.webp)}#betUp{background-image:url(assets/ui_btn_plus.webp)}#turbo{background-image:url(assets/ui_btn_turbo.webp)}
+#auto{width:var(--b);height:var(--b);padding:0;border:0;border-radius:50%;background:url(assets/ui_btn_auto.webp) center/contain no-repeat;box-shadow:none;color:#fff;font-size:11px;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+#buyOpen{border:0;background:url(assets/ui_btn_buy.webp) center/100% 100% no-repeat;box-shadow:none;width:clamp(92px,9.5vw,130px);height:clamp(42px,4.2vw,58px);padding-left:clamp(30px,3.2vw,44px);color:#fff;font-size:clamp(14px,1.3vw,18px);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.plaque{background:url(assets/ui_plaque.webp) center/100% 100% no-repeat;padding:clamp(6px,.7vw,10px) clamp(16px,1.8vw,26px) clamp(8px,.8vw,12px);text-align:center;min-width:clamp(104px,11vw,150px)}
+.plaque .lbl{color:#ffe7b0}.plaque .val{color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+#volume{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));z-index:20;background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px 14px;display:grid;gap:8px;font-size:14px;min-width:230px}
+#volume label{display:grid;grid-template-columns:62px 1fr 34px;align-items:center;gap:8px}
+#volume input{accent-color:var(--gold);width:100%}
+#spin{width:clamp(62px,6.6vw,92px);height:clamp(62px,6.6vw,92px);border:0;border-radius:50%;background:url(assets/ui_spin.webp) center/contain no-repeat;box-shadow:none;color:transparent;font-size:0;transition:transform .15s}
+#spin:hover{transform:rotate(25deg) scale(1.05)}
+#spin.go{background-image:url(assets/ui_spin_alt.webp);color:#fff;font-size:15px;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+#win{font-size:22px;color:var(--gold)}
+#maxmode{display:flex;align-items:center;gap:6px;background:var(--panel);border:3px solid var(--ink);border-radius:12px;padding:5px 9px;font-size:13px;cursor:pointer}
+#maxmode input{accent-color:#a35f36;width:18px;height:18px}
+#maxmode img{width:26px;height:26px}
+.fx{position:absolute;pointer-events:none;z-index:7}
+#wheelBox{position:relative;width:min(70vw,420px);aspect-ratio:1}
+#wheelBox img{position:absolute;left:0;top:0;width:100%}
+#wheelBox img.ptr{width:16%;left:42%;top:-8%;z-index:2}
+.modal{position:fixed;inset:0;background:rgba(5,2,15,.72);display:grid;place-items:center;z-index:30;padding:16px}
+.card{background:#24164a;border:4px solid var(--ink);border-radius:20px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:18px;box-shadow:0 10px 0 rgba(0,0,0,.4)}
+.card h2{margin:0 0 10px;color:var(--gold);font-size:24px}
+.card h3{margin:14px 0 6px;color:var(--cyan);font-size:17px}
+.card p,.card li{font:500 14px/1.45 system-ui,sans-serif;color:var(--muted)}
+.card table{border-collapse:collapse;width:100%;font:600 13px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.card td,.card th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right}
+.card td:first-child,.card th:first-child{text-align:left}
+.card .who{display:flex;align-items:center;gap:6px}.card .who img{width:30px;height:30px;object-fit:contain}
+.tw{overflow-x:auto}
+.buys{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.buy{background:#30205e;border:3px solid var(--ink);border-radius:16px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.buy img{width:84px;height:84px;object-fit:contain}
+.buy b{color:var(--gold);font-size:18px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+#studio{position:fixed;inset:0;z-index:100;background:#000;overflow:hidden;cursor:pointer}
+#studio .st{position:absolute;left:50%;top:50%;width:1024px;height:1024px;transform-origin:0 0}
+#studio .st>*{position:absolute;pointer-events:none}
+#studio .glow{border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,1),rgba(255,255,255,.45) 40%,rgba(255,255,255,0));mix-blend-mode:screen}
+#studio .ring{border-radius:50%;border-style:solid;border-color:#fff3d0;box-sizing:border-box}
+#studio .shn{-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat;overflow:hidden}
+#studio .shn i{position:absolute;width:150px;height:320px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,1),rgba(255,255,255,.45) 40%,rgba(255,255,255,0));mix-blend-mode:screen}
+#cel{position:fixed;inset:0;z-index:26;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:rgba(20,20,22,.62)}
+@keyframes rays{to{rotate:360deg}}
+@keyframes halo{50%{scale:1.12;opacity:.7}}
+#cel .shower{position:absolute;inset:0;pointer-events:none}
+#cel .shower img{position:absolute;width:clamp(36px,5vmin,64px);will-change:transform}
+#cel .stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1vh,12px);text-align:center;padding:16px}
+#cel .icon{width:clamp(110px,22vmin,220px);filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+#cel .plate{display:grid;place-items:center;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
+#cel .ttlart{width:min(78vw,660px);max-height:42vh;object-fit:contain;animation:bob 2.2s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1.2deg) scale(1.02)}}
+#cel .amt{--ah:clamp(64px,13vmin,150px);display:flex;align-items:flex-end;justify-content:center;height:var(--ah);font-size:0}
+#cel .amt img{height:100%;object-fit:contain;filter:drop-shadow(0 5px 0 rgba(20,20,22,.55))}
+#cel .amt img.gd{width:calc(var(--ah) * .7)}#cel .amt img.gp{width:calc(var(--ah) * .3)}
+#cel .amt span.gt{align-self:center;font-size:calc(var(--ah) * .8);line-height:1;color:#d0b25c;-webkit-text-stroke:7px #26262a;paint-order:stroke fill;margin:0 .05em}
+#cel .amt span{font-size:clamp(40px,9vmin,100px);color:#d0b25c;-webkit-text-stroke:6px #26262a;paint-order:stroke fill;align-self:center}
+#cel .tap{margin-top:1vh;font-size:clamp(13px,1.6vmin,18px);letter-spacing:.14em;color:#fff;-webkit-text-stroke:3px #1a0f2c;paint-order:stroke fill;animation:tap 1.2s ease-in-out infinite}
+@keyframes tap{50%{opacity:.35}}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0!important;border:0!important}
+#cel .ttl{font-size:clamp(34px,7.6vmin,92px);color:#ffd54f;-webkit-text-stroke:6px #1a0f2c;paint-order:stroke fill;text-shadow:0 7px 0 #1a0f2c;padding:0 9%;line-height:1.05}
+#cel.t1 .ttl{color:#c9a64a}#cel.t2 .ttl{color:#c9a64a}#cel.t3 .ttl{color:#c9a64a}
+#cel .sub{font-size:clamp(18px,3vmin,34px);color:#f4f0ff;-webkit-text-stroke:5px #1a0f2c;paint-order:stroke fill;letter-spacing:.04em;text-transform:uppercase;margin-top:-1vh}
+#cel button{font-size:clamp(16px,2vmin,22px);padding:10px 28px}
+#flash{position:fixed;inset:0;z-index:27;background:#d6d0c2;pointer-events:none}
+#overlay{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:radial-gradient(rgba(20,8,50,.55),rgba(5,2,15,.85));cursor:pointer}
+#ov{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px}
+#ov .big{font-size:clamp(34px,8vw,78px);color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink)}
+#ov .amt{font-size:clamp(30px,7vw,64px);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums}
+#ov p{margin:0;font-size:18px;color:var(--muted)}
+#ov img{width:min(260px,40vw)}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 16px;z-index:40;font:600 14px system-ui,sans-serif;max-width:90vw;text-align:center}
+#replayBar{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--panel);padding:8px 12px;font:600 13px system-ui,sans-serif;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center}
+#demoNote{position:fixed;top:calc(6px + env(safe-area-inset-top));right:10px;font:600 11px system-ui,sans-serif;opacity:.7}
+@media (max-width:1250px){#maxmode .t{display:none}}
+@keyframes auger{from{background-position:0 0}to{background-position:100% 0}}
+.rock{width:calc(var(--cell) * .16);aspect-ratio:1;background:#8d819f;border:2px solid #1a0f2c;clip-path:polygon(20% 0,80% 10%,100% 55%,70% 100%,15% 85%,0 35%)}
+.crack{position:absolute;width:var(--cell);height:var(--cell);z-index:6;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23d6d0c2' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M50 50 L30 20 L22 8M50 50 L78 26 L90 18M50 50 L70 80 L76 94M50 50 L22 70 L8 74M50 50 L52 12'/%3E%3C/g%3E%3C/svg%3E") center/80% no-repeat;}
+@media (max-aspect-ratio:1/1){
+ #hud{flex-wrap:wrap;justify-content:center;row-gap:6px;padding-top:6px}
+ #hud .grp{width:100%;justify-content:center}
+ #hud .grp.c{order:-1}
+ :root{--cell:min(calc((100vw - 16px) / 8.1), calc((100vh - 300px) / 8.6))}
+ #stageRow{flex-direction:column;align-items:center}
+ canvas.ch{position:absolute;height:calc(var(--cell) * 5);bottom:calc(var(--cell) * -4.6)}
+ #cap{left:auto;right:0}
+ #game{padding-bottom:calc(150px + var(--cell) * 3.4)}
+ #hud{grid-template-columns:1fr 1fr;grid-template-areas:"l r" "c c"}
+ #hud .grp.c{grid-area:c;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="preload" as="image" href="assets/studio_wing_l.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/studio_wing_r.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/studio_die_small.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/studio_die_big.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/studio_sparks.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/studio_lifted.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/studio_games.webp" fetchpriority="high">
+</head>
+<body>
+<div id="bg"></div><div id="bg2"></div><div id="lamp" aria-hidden="true"><i class="dark"></i><i class="glow"></i></div><div id="shine" aria-hidden="true"></div>
+<div id="game">
+  <div id="stageRow">
+    <canvas id="cap" class="ch" width="420" height="420" aria-hidden="true"></canvas>
+    <div id="frame">
+      <img id="logo" src="assets/ui_logo.webp" alt="Moon Miner">
+      <div id="status" hidden><span id="stName">Crystal Cavern</span><span>Spins left <b id="stLeft">0</b></span><span>Won <b id="stTotal">0</b></span></div>
+      <div id="board" role="img" aria-label="Game board. Tap to skip animations."></div>
+      <div id="fx" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+<div id="hud">
+  <div class="grp l">
+    <button class="ic" id="info" type="button" aria-label="Game rules and paytable">i</button>
+    <button class="ic" id="sound" type="button" aria-label="Music and sound volume" aria-pressed="true">♪</button>
+    <div class="box plaque"><span class="lbl">Balance</span><span class="val" id="balance">0</span></div>
+  </div>
+  <div class="grp c">
+    <button id="betDown" class="ic" type="button" aria-label="Lower bet">−</button>
+    <div class="box" style="align-items:center"><span class="lbl">Bet</span><span class="val" id="bet">0</span></div>
+    <button id="betUp" class="ic" type="button" aria-label="Raise bet">+</button>
+    <button id="spin" type="button" aria-label="Spin">SPIN</button>
+    <button id="auto" type="button">AUTO</button>
+    <button id="turbo" class="ic" type="button" aria-label="Turbo" aria-pressed="false">⚡</button>
+  </div>
+  <div class="grp r">
+    <label id="maxmode" title="Core Chance: Core symbols land more often (1.25× bet)"><input type="checkbox" id="ante"><img src="assets/sym_k.webp" alt=""><span class="t">CORE CHANCE</span></label>
+    <button id="buyOpen" type="button">BUY</button>
+    <div class="box plaque"><span class="lbl">Win</span><span class="val" id="win">0</span></div>
+  </div>
+</div>
+<div id="volume" hidden><label for="volMusic">Music <input type="range" id="volMusic" min="0" max="100" value="60"><span id="volMusicV">60</span></label><label for="volSfx">Sound <input type="range" id="volSfx" min="0" max="100" value="80"><span id="volSfxV">80</span></label></div>
+<div id="overlay" hidden><div id="ov"></div></div>
+<div id="cel" hidden><div class="shower"></div><div class="stage"><img class="icon" alt=""><div class="plate"><img class="ttlart" alt=""><span class="ttl"></span></div><div class="sub"></div><div class="amt"></div><div class="tap">TAP TO CONTINUE</div><button type="button" class="vh">Collect</button></div></div>
+<div id="flash" hidden></div>
+<div id="toast" hidden></div>
+<div id="demoNote" hidden>Demo mode · free credits</div>
+<div id="replayBar" hidden><span>REPLAY</span><span>Bet <b id="rpBet"></b></span><span>Mode <b id="rpMode"></b></span><span>Cost <b id="rpCost"></b></span><span>Result <b id="rpMult"></b></span><button id="rpAgain" type="button" hidden>Watch again</button></div>
+
+<div class="modal" id="buyModal" hidden><div class="card">
+  <h2>Buy a bonus</h2>
+  <div class="buys">
+    <div class="buy"><img src="assets/sym_s.webp" alt=""><span>Crater Bonus</span><small>10 free spins, craters stay all bonus</small><b id="priceCrater"></b><button type="button" data-buy="crater">Buy</button></div>
+    <div class="buy"><img src="assets/sym_k.webp" alt=""><span>Deep Core Bonus</span><small>10 free spins, 7 drills bore a multiplier into every column first</small><b id="priceCore"></b><button type="button" data-buy="core">Buy</button></div>
+    <div class="buy"><img src="assets/sym_w.webp" alt=""><span>Overdrive Spin</span><small>One spin where every cell starts with a multiplier</small><b id="priceOverdrive"></b><button type="button" data-buy="overdrive">Buy</button></div>
+    <div class="buy"><img src="assets/ui_wheel.webp" alt=""><span>Vault Wheel</span><small>Spins for Crater Bonus, Deep Core Bonus or nothing</small><b id="priceWheel"></b><button type="button" data-buy="wheel">Buy</button></div>
+    <div class="buy"><img src="assets/ui_capdrill.webp" alt=""><span>All or Nothing</span><small>The captain drills the whole board: 10,000× or nothing</small><b id="priceAll"></b><button type="button" data-buy="allornothing">Buy</button></div>
+  </div>
+  <div id="buyConfirm" hidden><p id="buyQ"></p><div class="row"><button type="button" id="buyNo">Cancel</button><button type="button" id="buyYes">Confirm</button></div></div>
+  <div class="row"><button type="button" data-close>Close</button></div>
+</div></div>
+
+<div class="modal" id="autoModal" hidden><div class="card">
+  <h2>Autoplay</h2>
+  <div class="row" id="autoOpts" style="justify-content:flex-start"><button type="button" data-n="10" aria-pressed="false">10</button><button type="button" data-n="25" aria-pressed="true">25</button><button type="button" data-n="50" aria-pressed="false">50</button><button type="button" data-n="100" aria-pressed="false">100</button></div>
+  <p id="autoQ"></p><p>Autoplay stops when a bonus ends or when you press STOP.</p>
+  <div class="row"><button type="button" data-close>Cancel</button><button type="button" id="autoYes">Start autoplay</button></div>
+</div></div>
+
+<div class="modal" id="infoModal" hidden><div class="card">
+  <h2>Moon Miner rules</h2>
+  <h3>How to win</h3>
+  <ul>
+    <li>The board has 7 columns and 6 rows. A win is 5 or more matching symbols touching up, down, left or right. Wilds join any cluster.</li>
+    <li>Winning symbols blast away, the symbols above fall down, and new symbols drop in from the top. This repeats until there is no win.</li>
+    <li>All wins are multiplied by the bet. Wins in the paytable below are shown at your current bet.</li>
+  </ul>
+  <h3>Craters</h3>
+  <ul>
+    <li>Every winning symbol leaves a crater in its cell. A later win on a crater turns it into ×2, and each further win doubles it, up to ×128.</li>
+    <li>A cluster pays its paytable win multiplied by the sum of the multiplier craters under it (×1 when there are none).</li>
+    <li>In the base game craters clear at the end of each spin. In free spins they stay for the whole bonus.</li>
+  </ul>
+  <h3>Special symbols</h3>
+  <ul>
+    <li><b>Jackhammer Wild</b> stands in for every paying symbol. When it lands, its cell and the 4 cells next to it each gain one crater step.</li>
+    <li><b>Vault</b>: 4 or more vaults in the base game start the Crater Bonus. 3 or more during free spins add 5 spins.</li>
+    <li><b>Core</b>: 3 or more Core symbols in the base game start the Deep Core Bonus. Core symbols only land in the base game.</li>
+    <li><b>MAX vein</b>: a crater marked MAX makes any cluster touching it pay the maximum win of 10,000× the bet.</li>
+    <li><b>Rover Sweep</b>: after a base-game spin that lands with no win, the Mining Rover can roll across one row and turn every low symbol in it into the same high symbol.</li>
+  </ul>
+  <h3>Bonuses</h3>
+  <ul>
+    <li><b>Crater Bonus</b>: 10 free spins. Craters stay on the board for the whole bonus.</li>
+    <li><b>Deep Core Bonus</b>: 10 free spins with craters that stay. Before the first spin, 7 drills bore one column each and give every cell in it a crater multiplier. Rarely a drill strikes a MAX vein instead.</li>
+    <li><b>Core Chance</b>: bet 1.25× for Core symbols to land more often. Bonus buys are off while it is on.</li>
+    <li><b>Overdrive Spin</b> (buy): one base-game spin where every cell starts with a crater multiplier, with a rare MAX vein. No bonus can start from it.</li>
+    <li><b>Vault Wheel</b> (buy): the wheel lands on the Crater Bonus (3 in 10), the Deep Core Bonus (1 in 10) or no win (6 in 10).</li>
+    <li><b>All or Nothing</b> (buy): the captain drills every column of the board. If he drills through all 6 rows the round pays 10,000× the bet; if he hits bedrock first it pays nothing.</li>
+  </ul>
+  <h3>Paytable (cluster size)</h3>
+  <div class="tw"><table id="paytable"></table></div>
+  <h3>Bet modes</h3>
+  <div class="tw"><table><thead><tr><th>Mode</th><th>Cost</th><th>At your bet</th><th>RTP</th></tr></thead><tbody id="modeTable"></tbody></table></div>
+  <h3>Controls</h3>
+  <ul>
+    <li>SPIN or the space bar plays a round. Tap the board or press SPIN again during a round to skip the animations; the result does not change.</li>
+    <li>⚡ turns turbo on and off. AUTO plays a chosen number of rounds. BUY opens the bonus buys. CORE CHANCE raises the bet to 1.25× and makes Core symbols land more often. ♪ opens the music and sound volume sliders.</li>
+  </ul>
+  <h3>General</h3>
+  <ul>
+    <li>Maximum win is 10,000× the bet per round. A round stops as soon as it reaches the maximum win.</li>
+    <li>The theoretical return to player is shown for each mode above. Malfunction voids all pays and plays.</li>
+    <li>If a round is interrupted, it is finished the next time the game is opened.</li>
+  </ul>
+  <div class="row"><button type="button" data-close>Close</button></div>
+</div></div>
+
+<script src="assets/gsap.min.js"></script>
+<script src="assets/CustomEase.min.js"></script>
+<script src="assets/CustomWiggle.min.js"></script>
+<script src="assets/Physics2DPlugin.min.js"></script>
+<script src="game-math.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

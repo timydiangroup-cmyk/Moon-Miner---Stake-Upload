@@ -1,0 +1,46 @@
+{
+  "modes": [
+    {
+      "name": "base",
+      "cost": 1,
+      "events": "books_base.jsonl.zst",
+      "weights": "lookUpTable_base_0.csv"
+    },
+    {
+      "name": "core_chance",
+      "cost": 1.25,
+      "events": "books_core_chance.jsonl.zst",
+      "weights": "lookUpTable_core_chance_0.csv"
+    },
+    {
+      "name": "crater",
+      "cost": 125,
+      "events": "books_crater.jsonl.zst",
+      "weights": "lookUpTable_crater_0.csv"
+    },
+    {
+      "name": "core",
+      "cost": 790,
+      "events": "books_core.jsonl.zst",
+      "weights": "lookUpTable_core_0.csv"
+    },
+    {
+      "name": "overdrive",
+      "cost": 65,
+      "events": "books_overdrive.jsonl.zst",
+      "weights": "lookUpTable_overdrive_0.csv"
+    },
+    {
+      "name": "wheel",
+      "cost": 100,
+      "events": "books_wheel.jsonl.zst",
+      "weights": "lookUpTable_wheel_0.csv"
+    },
+    {
+      "name": "allornothing",
+      "cost": 2000,
+      "events": "books_allornothing.jsonl.zst",
+      "weights": "lookUpTable_allornothing_0.csv"
+    }
+  ]
+}
